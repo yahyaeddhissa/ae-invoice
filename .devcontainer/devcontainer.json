@@ -1,0 +1,4 @@
+{
+	"name": "AE-Invoice",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie"
+}
