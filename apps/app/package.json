@@ -19,6 +19,7 @@
 		"@tanstack/react-devtools": "0.10.17",
 		"@tanstack/react-router": "1.172.0",
 		"@tanstack/react-router-devtools": "1.167.6",
+		"es-toolkit": "1.54.0",
 		"lucide-react": "0.577.0",
 		"react": "19.2.0",
 		"react-dom": "19.2.0",
