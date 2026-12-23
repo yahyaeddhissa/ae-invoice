@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+	/* Theme variables */
+}
+
+@layer utilities {
+	/* Custom utility classes */
+}

@@ -1,0 +1,11 @@
+{
+	"name": "@ae-invoice/tailwindcss-config",
+	"version": "0.0.0",
+	"private": true,
+	"exports": {
+		".": "./styles.css"
+	},
+	"devDependencies": {
+		"tailwindcss": "4.2.4"
+	}
+}
