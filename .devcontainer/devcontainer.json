@@ -1,4 +1,12 @@
 {
-	"name": "AE-Invoice",
-	"image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie"
+    "name": "AE-Invoice",
+    "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "esbenp.prettier-vscode",
+                "bradlc.vscode-tailwindcss"
+            ]
+        }
+    }
 }
