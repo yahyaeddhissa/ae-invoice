@@ -34,7 +34,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
 	) => {
 		const field = useField({ store, name, required, disabled }, "Checkbox");
 		const formValue = useFormValue(field.store, field.name);
-		// A required group only needs one checked option, not all of them.
 		const hasSelection = Array.isArray(formValue) && formValue.length > 0;
 
 		const checkbox = (
@@ -43,8 +42,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
 				ref={ref}
 				store={field.store}
 				name={field.name}
-				// Without a value, Ariakit would keep the last checked state
-				// when the form is reset.
 				checked={formValue == null ? false : undefined}
 				required={field.required && !hasSelection}
 				disabled={field.disabled}

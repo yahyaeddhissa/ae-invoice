@@ -29,6 +29,10 @@ function Home() {
 		return <Navigate to="/onboarding" />;
 	}
 
+	if (users.length === 1) {
+		return <Navigate to="/app" />;
+	}
+
 	return (
 		<div className="p-8">
 			{users.map((user) => (

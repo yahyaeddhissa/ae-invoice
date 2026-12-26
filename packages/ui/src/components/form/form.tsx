@@ -34,7 +34,6 @@ const Form = forwardRef<HTMLFormElement, FormProps>(
 Form.displayName = "Form";
 
 export interface FormButtonProps extends Omit<ButtonProps, "type"> {
-	/** Form store. Defaults to the store of the closest `Form`. */
 	store?: FormStore;
 }
 
@@ -49,13 +48,11 @@ function useIsSubmitting(store: FormStore | undefined, component: string) {
 	return useStoreState(form, "submitting");
 }
 
-/** Submit button that shows a loading state while the form is submitting. */
 const SubmitButton = forwardRef<HTMLButtonElement, FormButtonProps>(
 	({ store, isLoading = false, ...props }, ref) => {
 		const isSubmitting = useIsSubmitting(store, "SubmitButton");
 		return (
 			<Button
-				// Keeps focus on the button while it's disabled.
 				accessibleWhenDisabled
 				{...props}
 				ref={ref}
@@ -67,7 +64,6 @@ const SubmitButton = forwardRef<HTMLButtonElement, FormButtonProps>(
 );
 SubmitButton.displayName = "SubmitButton";
 
-/** Button that restores the default values of the form. */
 const ResetButton = forwardRef<HTMLButtonElement, FormButtonProps>(
 	({ store, variant = "outline", disabled, ...props }, ref) => {
 		const isSubmitting = useIsSubmitting(store, "ResetButton");
