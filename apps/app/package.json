@@ -34,7 +34,7 @@
 	},
 	"devDependencies": {
 		"@tanstack/devtools-vite": "0.8.8",
-		"@tanstack/router-cli": "1.132.0",
+		"@tanstack/router-cli": "1.168.2",
 		"@tanstack/router-plugin": "1.170.2",
 		"@types/node": "22.10.2",
 		"@types/react": "19.2.0",
