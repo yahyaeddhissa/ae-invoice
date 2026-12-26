@@ -30,6 +30,6 @@
 		"nitro": "3.0.260903-beta",
 		"tailwindcss": "4.2.4",
 		"typescript": "npm:@typescript/typescript6@6.0.2",
-		"vite": "8.0.14"
+		"vite": "8.4.5"
 	}
 }
