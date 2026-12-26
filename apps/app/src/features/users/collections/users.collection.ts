@@ -4,6 +4,8 @@ import { QueryClient } from "@tanstack/query-core";
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { useDbClient } from "@tanstack/react-db";
 
+export type ActivityCategory = "COMMERCIAL_INDUSTRIAL_ARTISANAL" | "SERVICES";
+
 export interface User {
 	id: string;
 
@@ -15,6 +17,12 @@ export interface User {
 	if: string;
 	tp: string;
 	cnssNumber: string;
+
+	rnaeNumber: string;
+	/** `YYYY-MM-DD` */
+	registrationDate: string;
+	activityCategory: ActivityCategory;
+	activityLabel: string;
 
 	email: string;
 	phone: string;
@@ -41,7 +49,7 @@ const usersCollection = collectionOptions("users", (client) =>
 			const { modified: newUser } = transaction.mutations[0];
 
 			await database.query(
-				"INSERT INTO users (id, firstName, lastName, cnie, ice, if, tp, cnssNumber, email, phone, website, addressLine1, addressLine2, city, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+				"INSERT INTO users (id, firstName, lastName, cnie, ice, if, tp, cnssNumber, rnaeNumber, registrationDate, activityCategory, activityLabel, email, phone, website, addressLine1, addressLine2, city, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 				[
 					newUser.id,
 					newUser.firstName,
@@ -51,6 +59,10 @@ const usersCollection = collectionOptions("users", (client) =>
 					newUser.if,
 					newUser.tp,
 					newUser.cnssNumber,
+					newUser.rnaeNumber,
+					newUser.registrationDate,
+					newUser.activityCategory,
+					newUser.activityLabel,
 					newUser.email,
 					newUser.phone,
 					newUser.website,
@@ -68,7 +80,7 @@ const usersCollection = collectionOptions("users", (client) =>
 			const { modified: updatedUser } = transaction.mutations[0];
 
 			await database.query(
-				"UPDATE users SET firstName = ?, lastName = ?, cnie = ?, ice = ?, if = ?, tp = ?, cnssNumber = ?, email = ?, phone = ?, website = ?, addressLine1 = ?, addressLine2 = ?, city = ?, createdAt = ?, updatedAt = ? WHERE id = ?",
+				"UPDATE users SET firstName = ?, lastName = ?, cnie = ?, ice = ?, if = ?, tp = ?, cnssNumber = ?, rnaeNumber = ?, registrationDate = ?, activityCategory = ?, activityLabel = ?, email = ?, phone = ?, website = ?, addressLine1 = ?, addressLine2 = ?, city = ?, createdAt = ?, updatedAt = ? WHERE id = ?",
 				[
 					updatedUser.firstName,
 					updatedUser.lastName,
@@ -77,6 +89,10 @@ const usersCollection = collectionOptions("users", (client) =>
 					updatedUser.if,
 					updatedUser.tp,
 					updatedUser.cnssNumber,
+					updatedUser.rnaeNumber,
+					updatedUser.registrationDate,
+					updatedUser.activityCategory,
+					updatedUser.activityLabel,
 					updatedUser.email,
 					updatedUser.phone,
 					updatedUser.website,

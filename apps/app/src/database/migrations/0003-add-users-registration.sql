@@ -1,0 +1,13 @@
+-- Registre National de l'Auto-Entrepreneur (RNAE)
+ALTER TABLE users
+ADD COLUMN rnaeNumber TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE users
+ADD COLUMN registrationDate TEXT NOT NULL DEFAULT '';
+
+-- COMMERCIAL_INDUSTRIAL_ARTISANAL or SERVICES
+ALTER TABLE users
+ADD COLUMN activityCategory TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE users
+ADD COLUMN activityLabel TEXT NOT NULL DEFAULT '';
