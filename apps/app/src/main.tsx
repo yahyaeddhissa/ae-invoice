@@ -1,12 +1,19 @@
-import ReactDOM from 'react-dom/client'
-import { RouterProvider } from '@tanstack/react-router'
-import { getRouter } from './router'
+import ReactDOM from "react-dom/client";
+import { RouterProvider } from "@tanstack/react-router";
 
-const router = getRouter()
+import { createAppRouter } from "./router";
 
-const rootElement = document.getElementById('app')!
+async function bootstrap() {
+	const router = createAppRouter();
 
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(<RouterProvider router={router} />)
+	const rootElement = document.getElementById("app")!;
+
+	if (!rootElement.innerHTML) {
+		const root = ReactDOM.createRoot(rootElement);
+		root.render(<RouterProvider router={router} />);
+	}
 }
+
+bootstrap().catch((error) => {
+	console.error("Failed to bootstrap the application:", error);
+});

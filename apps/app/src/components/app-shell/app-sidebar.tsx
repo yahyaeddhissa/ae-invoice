@@ -9,6 +9,8 @@ import {
 	FileSignatureIcon,
 	FileTextIcon,
 	FolderKanbanIcon,
+	ListIcon,
+	PlusIcon,
 	ReceiptIcon,
 	SettingsIcon,
 	SignatureIcon,
@@ -20,23 +22,66 @@ import {
 export const AppSidebar = () => {
 	return (
 		<aside
-			style={{ height: `calc(100vh - 5.25rem - 1rem)` }}
+			style={{ height: `calc(100vh - 6.25rem)` }}
 			className={cn(
-				"sticky top-25 px-4 py-3 flex flex-col gap-2 w-70 overflow-x-clip overflow-y-scroll",
+				"sticky top-25 px-4 pb-10 flex flex-col gap-2 w-70 overflow-x-clip overflow-y-scroll",
 				"[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
 			)}
 		>
-			<AppSidebarGroup title="Espace de travail">
+			<AppSidebarGroup>
 				<AppSidebarItem
 					icon={CircleGaugeIcon}
 					label="Tableau de bord"
+					linkOptions={{ to: "/app" }}
 				/>
-				<AppSidebarItem icon={UsersIcon} label="Clients" />
-				<AppSidebarItem icon={FolderKanbanIcon} label="Projets" />
-				<AppSidebarItem icon={FileTextIcon} label="Devis" />
-				<AppSidebarItem icon={SignatureIcon} label="Contrats" />
-				<AppSidebarItem icon={ReceiptIcon} label="Factures" />
-				<AppSidebarItem icon={FileSignatureIcon} label="Avoirs" />
+			</AppSidebarGroup>
+			<AppSidebarGroup title="Espace de travail">
+				<AppSidebarItem
+					icon={UsersIcon}
+					label="Clients"
+					linkOptions={{ to: "/app/clients" }}
+				>
+					<AppSidebarItem
+						icon={ListIcon}
+						label="Liste des clients"
+						linkOptions={{
+							to: "/app/clients/list",
+						}}
+					/>
+					<AppSidebarItem icon={PlusIcon} label="Ajouter un client" />
+				</AppSidebarItem>
+				<AppSidebarItem icon={FolderKanbanIcon} label="Projets">
+					<AppSidebarItem icon={ListIcon} label="Liste des projets" />
+					<AppSidebarItem icon={PlusIcon} label="Ajouter un projet" />
+				</AppSidebarItem>
+				<AppSidebarItem icon={FileTextIcon} label="Devis">
+					<AppSidebarItem icon={ListIcon} label="Liste des devis" />
+					<AppSidebarItem icon={PlusIcon} label="Ajouter un devis" />
+				</AppSidebarItem>
+				<AppSidebarItem icon={SignatureIcon} label="Contrats">
+					<AppSidebarItem
+						icon={ListIcon}
+						label="Liste des contrats"
+					/>
+					<AppSidebarItem
+						icon={PlusIcon}
+						label="Ajouter un contrat"
+					/>
+				</AppSidebarItem>
+				<AppSidebarItem icon={ReceiptIcon} label="Factures">
+					<AppSidebarItem
+						icon={ListIcon}
+						label="Liste des factures"
+					/>
+					<AppSidebarItem
+						icon={PlusIcon}
+						label="Ajouter une facture"
+					/>
+				</AppSidebarItem>
+				<AppSidebarItem icon={FileSignatureIcon} label="Avoirs">
+					<AppSidebarItem icon={ListIcon} label="Liste des avoirs" />
+					<AppSidebarItem icon={PlusIcon} label="Ajouter un avoir" />
+				</AppSidebarItem>
 				<AppSidebarItem icon={WalletIcon} label="Paiements" />
 				<AppSidebarItem icon={CreditCardIcon} label="Frais" />
 				<AppSidebarItem icon={FilesIcon} label="Documents" />

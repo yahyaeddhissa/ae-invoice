@@ -11,7 +11,7 @@ export const AppShell = ({ children }: AppShellProps) => {
 	return (
 		<div
 			className={cn(
-				"px-2 bg-neutral-100 w-screen min-w-screen min-h-screen h-auto",
+				"px-1 bg-neutral-100 w-screen min-w-screen min-h-screen h-auto",
 			)}
 		>
 			<AppHeader />
@@ -19,7 +19,9 @@ export const AppShell = ({ children }: AppShellProps) => {
 				<div className="flex-none">
 					<AppSidebar />
 				</div>
-				<div className="flex-auto">{children}</div>
+				<div className="flex-auto rounded-xl border border-neutral-300 bg-white shadow-lg">
+					{children}
+				</div>
 			</div>
 		</div>
 	);

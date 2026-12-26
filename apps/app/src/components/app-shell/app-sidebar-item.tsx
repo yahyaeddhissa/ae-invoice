@@ -1,35 +1,31 @@
 import { cn } from "@ae-invoice/ui";
-import { isFunction } from "es-toolkit";
-import { ChevronDownIcon, type LucideIcon } from "lucide-react";
+import { Link, type LinkOptions } from "@tanstack/react-router";
 import {
-	type ComponentType,
-	type MouseEvent,
-	type ReactNode,
-	useState,
-} from "react";
+	ChevronDownIcon,
+	CornerDownRightIcon,
+	DotIcon,
+	type LucideIcon,
+} from "lucide-react";
+import { Children, type MouseEvent, type ReactNode, useState } from "react";
 
 interface AppSidebarItemProps {
-	icon: LucideIcon;
+	icon?: LucideIcon;
 	label: ReactNode;
 	children?: ReactNode;
 	count?: number | string;
-	href?: string;
+	linkOptions?: LinkOptions;
 	onClick?: (event: MouseEvent<any>) => void;
-	asComponent?: ComponentType<any>;
-	isActive?: boolean | (() => boolean);
 	isDisabled?: boolean;
 }
 
 export const AppSidebarItem = ({
-	icon: Icon,
+	icon: Icon = DotIcon,
 	label,
 	children,
 	count,
 	onClick,
-	asComponent,
-	isActive = false,
+	linkOptions,
 	isDisabled = false,
-	...props
 }: AppSidebarItemProps) => {
 	const isExpandable = Boolean(children);
 	const [isExpanded, setIsExpanded] = useState(false);
@@ -40,8 +36,6 @@ export const AppSidebarItem = ({
 		}
 	};
 
-	const Component = isExpandable ? "button" : (asComponent ?? "button");
-
 	const handleClick = (event: MouseEvent<any>) => {
 		if (isExpandable) {
 			handleToggle();
@@ -49,27 +43,37 @@ export const AppSidebarItem = ({
 		onClick?.(event);
 	};
 
+	const Component = linkOptions ? Link : "button";
+
 	return (
 		<div className="w-full">
 			<Component
-				type={Component === "button" ? "button" : undefined}
 				onClick={handleClick}
+				{...linkOptions}
 				disabled={isDisabled}
 				aria-expanded={isExpandable ? isExpanded : undefined}
-				{...props}
+				activeOptions={
+					linkOptions
+						? {
+								exact: true,
+								includeHash: true,
+								includeSearch: true,
+								explicitUndefined: true,
+							}
+						: undefined
+				}
 				className={cn(
-					"group w-full text-start cursor-pointer flex flex-row items-center gap-2",
+					"group w-full text-start cursor-pointer rounded-md flex flex-row items-center gap-2",
 					"px-2 py-1.5 text-neutral-700",
 					"transition-all duration-200",
 					"bg-transparent hover:bg-black/5",
-					(isFunction(isActive) ? isActive() : isActive) &&
-						"bg-black/5 text-primary",
+					"[&.active]:bg-black/5 [&.active]:text-primary",
 					isDisabled &&
 						"pointer-events-none cursor-not-allowed opacity-50",
 				)}
 			>
-				<Icon className="size-4.5" />
-				<span className="text-sm font-medium">{label}</span>
+				<Icon className="size-4.5 flex-none" />
+				<div className="text-sm font-medium flex-auto">{label}</div>
 				{count !== undefined && (
 					<span className="ml-auto text-xs font-semibold text-neutral-500">
 						{count}
@@ -108,7 +112,20 @@ function Collapsible({ isExpanded, className, children }: CollapsibleProps) {
 				className,
 			)}
 		>
-			<div className="overflow-hidden">{children}</div>
+			<div className="overflow-hidden pl-3.5 pt-0.5">
+				{Children.toArray(children).map((child, index) => (
+					<div
+						key={index}
+						className="flex relative flex-row gap-1 items-center group"
+					>
+						<CornerDownRightIcon
+							strokeWidth={1.5}
+							className="size-5 text-neutral-300 transition-all duration-200 group-hover:text-neutral-400"
+						/>
+						<div className="flex-auto">{child}</div>
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }
