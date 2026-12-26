@@ -1,12 +1,13 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router";
-import { Fragment } from "react";
-import { HomeIcon } from "lucide-react";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { DbProvider } from "@tanstack/react-db";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { HomeIcon } from "lucide-react";
+import { Fragment } from "react";
+
+import { getDbClient } from "#/utils/get-db-client";
 
 import "../styles.css";
-import { DbProvider } from "@tanstack/react-db";
-import { getDbClient } from "#/utils/get-db-client";
 
 export const Route = createRootRoute({
 	component: RootComponent,

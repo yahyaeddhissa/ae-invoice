@@ -1,18 +1,39 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Button } from "@ae-invoice/ui";
+import { useUsersCollection } from "#/features/users";
+import { useLiveQuery } from "@tanstack/react-db";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
 	component: Home,
 });
 
 function Home() {
+	const usersCollection = useUsersCollection();
+
+	const {
+		data: users,
+		isLoading,
+		isLoadingError,
+	} = useLiveQuery({
+		query: (q) => q.from({ user: usersCollection }),
+	});
+
+	if (isLoading) {
+		return <div>Loading...</div>;
+	}
+
+	if (isLoadingError || !users) {
+		return <div>Error loading users.</div>;
+	}
+
+	if (users.length === 0) {
+		return <Navigate to="/onboarding" />;
+	}
+
 	return (
 		<div className="p-8">
-			<h1 className="text-4xl font-bold">Welcome to TanStack Start</h1>
-			<p className="mt-4 text-lg">
-				Edit <code>src/routes/index.tsx</code> to get started.
-			</p>
-			<Button>Click me</Button>
+			{users.map((user) => (
+				<div key={user.id}>Continue as {user.firstName}</div>
+			))}
 		</div>
 	);
 }

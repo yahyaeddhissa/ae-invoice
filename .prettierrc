@@ -5,5 +5,5 @@
 	"useTabs": true,
 	"trailingComma": "all",
 	"semi": true,
-	"plugins": ["prettier-plugin-sql"]
+	"plugins": ["prettier-plugin-sql", "prettier-plugin-organize-ts-imports"]
 }
