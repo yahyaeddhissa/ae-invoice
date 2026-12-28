@@ -1,4 +1,7 @@
 import type {
+	Backup,
+	BackupInfo,
+	BackupSecret,
 	DatabaseRequest,
 	DatabaseRequestMessage,
 	DatabaseResponse,
@@ -6,7 +9,7 @@ import type {
 	Workspace,
 } from "./protocol";
 
-export type { Workspace } from "./protocol";
+export type { BackupInfo, BackupSecret, Workspace } from "./protocol";
 
 let worker: Worker | undefined;
 let requestId = 0;
@@ -85,6 +88,11 @@ export function isWrongSecretError(error: unknown) {
 	return error instanceof Error && error.name === "WrongSecretError";
 }
 
+/** Whether the message explains to the user why a backup can't be restored. */
+export function isBackupError(error: unknown): error is Error {
+	return error instanceof Error && error.name === "BackupError";
+}
+
 export const database = {
 	query<T>(sql: string, params: unknown[] = []) {
 		return request<T[]>({ type: "query", sql, params });
@@ -139,5 +147,26 @@ export const database = {
 
 	lock() {
 		return request<void>({ type: "lock" });
+	},
+
+	createBackup() {
+		return request<Backup>({ type: "createBackup" });
+	},
+
+	getLastBackupDate() {
+		return request<string | undefined>({ type: "getLastBackupDate" });
+	},
+
+	/** Reads what's visible without the password. */
+	inspectBackup(file: Blob) {
+		return request<BackupInfo>({ type: "inspectBackup", file });
+	},
+
+	/**
+	 * Replaces the workspace if it's already on this device, then unlocks it.
+	 * Nothing changes if the backup can't be opened.
+	 */
+	restoreBackup(file: Blob, secret: BackupSecret) {
+		return request<void>({ type: "restoreBackup", file, secret });
 	},
 };

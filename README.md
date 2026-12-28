@@ -15,4 +15,5 @@ Each workspace has its own database, encrypted with a key that only the user's p
 - Create and track budgets
 - Manage payments and receipts
 - Generate financial reports
+- Back up everything to an encrypted file, and restore it on any device
 - Export data to various formats

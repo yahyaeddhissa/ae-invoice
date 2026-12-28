@@ -1,4 +1,4 @@
-import { database } from "#/database/client";
+import { database, type BackupSecret } from "#/database/client";
 
 const lockChannel = new BroadcastChannel("ae-invoice:lock");
 
@@ -63,6 +63,18 @@ export async function resetPassword(
 	password: string,
 ) {
 	await database.resetPassword(workspaceId, recoveryCode, password);
+	startSession(workspaceId);
+}
+
+/** See `database.restoreBackup`. */
+export async function restoreBackup(
+	workspaceId: string,
+	file: Blob,
+	secret: BackupSecret,
+) {
+	// Other tabs would keep using the data that gets replaced.
+	lockChannel.postMessage(workspaceId);
+	await database.restoreBackup(file, secret);
 	startSession(workspaceId);
 }
 

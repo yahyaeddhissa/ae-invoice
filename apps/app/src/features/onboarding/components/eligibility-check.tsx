@@ -1,4 +1,5 @@
 import { Button } from "@ae-invoice/ui";
+import { Link } from "@tanstack/react-router";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -58,6 +59,12 @@ export function EligibilityCheck({ onConfirm }: EligibilityCheckProps) {
 					Non, pas encore
 				</Button>
 			</div>
+			<Link
+				to="/restore"
+				className="self-start text-sm font-medium text-slate-900 underline-offset-4 hover:underline"
+			>
+				J'ai déjà une sauvegarde
+			</Link>
 		</div>
 	);
 }

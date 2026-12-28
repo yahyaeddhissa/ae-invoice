@@ -1,4 +1,4 @@
-import { isWrongSecretError, type Workspace } from "#/database/client";
+import { isBackupError, isWrongSecretError } from "#/database/client";
 import {
 	Button,
 	Form,
@@ -10,21 +10,21 @@ import {
 	useFormValidate,
 } from "@ae-invoice/ui";
 
-import { resetPassword } from "../utils/session";
 import {
 	NewPasswordFields,
 	type NewPasswordValues,
 } from "./new-password-fields";
 
 interface ResetPasswordFormProps {
-	workspace: Workspace;
-	onUnlock: () => void;
+	/** Changes the password and unlocks the workspace, or throws an error. */
+	onSubmit: (recoveryCode: string, password: string) => Promise<void>;
+	submitLabel?: string;
 	onCancel: () => void;
 }
 
 export function ResetPasswordForm({
-	workspace,
-	onUnlock,
+	onSubmit,
+	submitLabel = "Changer le mot de passe",
 	onCancel,
 }: ResetPasswordFormProps) {
 	const form = useFormStore<NewPasswordValues & { recoveryCode: string }>({
@@ -43,11 +43,7 @@ export function ResetPasswordForm({
 
 	useFormSubmit(form, async ({ values }) => {
 		try {
-			await resetPassword(
-				workspace.id,
-				values.recoveryCode,
-				values.password,
-			);
+			await onSubmit(values.recoveryCode, values.password);
 		} catch (error) {
 			if (!isWrongSecretError(error)) {
 				console.error("Error resetting the password:", error);
@@ -56,11 +52,11 @@ export function ResetPasswordForm({
 				"recoveryCode",
 				isWrongSecretError(error)
 					? "Code de récupération incorrect."
-					: "Le mot de passe n'a pas pu être changé. Veuillez réessayer.",
+					: isBackupError(error)
+						? error.message
+						: "Le mot de passe n'a pas pu être changé. Veuillez réessayer.",
 			);
-			return;
 		}
-		onUnlock();
 	});
 
 	return (
@@ -84,7 +80,7 @@ export function ResetPasswordForm({
 				<Button variant="outline" onClick={onCancel}>
 					Retour
 				</Button>
-				<SubmitButton>Changer le mot de passe</SubmitButton>
+				<SubmitButton>{submitLabel}</SubmitButton>
 			</FormActions>
 		</Form>
 	);

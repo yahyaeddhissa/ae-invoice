@@ -165,3 +165,34 @@ export async function changePassword(
 		),
 	};
 }
+
+function isLockedKey(value: unknown): value is LockedKey {
+	if (typeof value !== "object" || value === null) return false;
+	const { salt, iterations, iv, ciphertext } = value as Partial<
+		Record<keyof LockedKey, unknown>
+	>;
+	return (
+		[salt, iv, ciphertext].every(
+			(text) =>
+				typeof text === "string" && /^[A-Za-z\d+/]+={0,2}$/.test(text),
+		) &&
+		Number.isInteger(iterations) &&
+		// Too many would freeze the worker.
+		(iterations as number) > 0 &&
+		(iterations as number) <= 10_000_000
+	);
+}
+
+/** For vaults that come from outside the app. */
+export function isVault(value: unknown): value is Vault {
+	if (typeof value !== "object" || value === null) return false;
+	const vault = value as Partial<Record<keyof Vault, unknown>>;
+	return (
+		vault.version === 1 &&
+		typeof vault.workspaceId === "string" &&
+		// It's used in file names.
+		/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/.test(vault.workspaceId) &&
+		isLockedKey(vault.password) &&
+		isLockedKey(vault.recovery)
+	);
+}

@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { UserCircleIcon } from "lucide-react";
 import { useState } from "react";
 
+import { resetPassword, unlock } from "../utils/session";
+import { AuthLayout } from "./auth-layout";
 import { ResetPasswordForm } from "./reset-password-form";
 import { UnlockForm } from "./unlock-form";
 
@@ -20,7 +22,7 @@ export function Login({ workspaces, onUnlock }: LoginProps) {
 
 	if (!workspace) {
 		return (
-			<LoginLayout
+			<AuthLayout
 				title="Choisissez votre espace"
 				description="Les espaces enregistrés sur cet appareil."
 			>
@@ -38,34 +40,42 @@ export function Login({ workspaces, onUnlock }: LoginProps) {
 						</li>
 					))}
 				</ul>
-				<NewWorkspaceLink />
-			</LoginLayout>
+				<OtherLinks />
+			</AuthLayout>
 		);
 	}
 
 	if (isResetting) {
 		return (
-			<LoginLayout
+			<AuthLayout
 				title="Mot de passe oublié"
 				description="Saisissez le code de récupération reçu à la création de votre espace, puis choisissez un nouveau mot de passe."
 			>
 				<ResetPasswordForm
-					workspace={workspace}
-					onUnlock={onUnlock}
+					onSubmit={async (recoveryCode, password) => {
+						await resetPassword(
+							workspace.id,
+							recoveryCode,
+							password,
+						);
+						onUnlock();
+					}}
 					onCancel={() => setIsResetting(false)}
 				/>
-			</LoginLayout>
+			</AuthLayout>
 		);
 	}
 
 	return (
-		<LoginLayout
+		<AuthLayout
 			title={workspace.name}
 			description="Saisissez votre mot de passe pour ouvrir votre espace."
 		>
 			<UnlockForm
-				workspace={workspace}
-				onUnlock={onUnlock}
+				onSubmit={async (password) => {
+					await unlock(workspace.id, password);
+					onUnlock();
+				}}
 				onForgotPassword={() => setIsResetting(true)}
 			/>
 			{workspaces.length > 1 ? (
@@ -77,39 +87,24 @@ export function Login({ workspaces, onUnlock }: LoginProps) {
 					Changer d'espace
 				</Button>
 			) : (
-				<NewWorkspaceLink />
+				<OtherLinks />
 			)}
-		</LoginLayout>
+		</AuthLayout>
 	);
 }
 
-interface LoginLayoutProps {
-	title: string;
-	description: string;
-	children: React.ReactNode;
-}
+const linkStyles =
+	"self-start text-sm font-medium text-slate-900 underline-offset-4 hover:underline";
 
-function LoginLayout({ title, description, children }: LoginLayoutProps) {
+function OtherLinks() {
 	return (
-		<div className="flex flex-col gap-6">
-			<div className="flex flex-col gap-2">
-				<h1 className="text-2xl font-semibold break-words text-slate-900">
-					{title}
-				</h1>
-				<p className="text-sm text-slate-500">{description}</p>
-			</div>
-			{children}
+		<div className="flex flex-col gap-3">
+			<Link to="/onboarding" className={linkStyles}>
+				Créer un autre espace
+			</Link>
+			<Link to="/restore" className={linkStyles}>
+				Restaurer une sauvegarde
+			</Link>
 		</div>
-	);
-}
-
-function NewWorkspaceLink() {
-	return (
-		<Link
-			to="/onboarding"
-			className="self-start text-sm font-medium text-slate-900 underline-offset-4 hover:underline"
-		>
-			Créer un autre espace
-		</Link>
 	);
 }

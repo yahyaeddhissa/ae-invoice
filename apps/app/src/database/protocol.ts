@@ -3,6 +3,23 @@ export interface Workspace {
 	name: string;
 }
 
+export interface Backup {
+	content: Blob;
+	name: string;
+	createdAt: string;
+}
+
+export interface BackupInfo {
+	workspace: Workspace;
+	createdAt: string;
+	/** Restoring it replaces what's on this device. */
+	isOnDevice: boolean;
+}
+
+export type BackupSecret =
+	| { method: "password"; password: string }
+	| { method: "recovery"; recoveryCode: string; newPassword: string };
+
 export interface Statement {
 	sql: string;
 	params?: unknown[];
@@ -21,6 +38,10 @@ export type DatabaseRequest =
 			password: string;
 	  }
 	| { type: "lock" }
+	| { type: "createBackup" }
+	| { type: "getLastBackupDate" }
+	| { type: "inspectBackup"; file: Blob }
+	| { type: "restoreBackup"; file: Blob; secret: BackupSecret }
 	| { type: "query"; sql: string; params?: unknown[] }
 	| { type: "execute"; sql: string; params?: unknown[] }
 	| { type: "transaction"; statements: Statement[] };

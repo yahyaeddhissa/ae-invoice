@@ -1,6 +1,4 @@
 import { cn } from "@ae-invoice/ui";
-import { AppSidebarGroup } from "./app-sidebar-group";
-import { AppSidebarItem } from "./app-sidebar-item";
 import {
 	CircleGaugeIcon,
 	CreditCardIcon,
@@ -18,6 +16,8 @@ import {
 	UsersIcon,
 	WalletIcon,
 } from "lucide-react";
+import { AppSidebarGroup } from "./app-sidebar-group";
+import { AppSidebarItem } from "./app-sidebar-item";
 
 export const AppSidebar = () => {
 	return (
@@ -89,7 +89,11 @@ export const AppSidebar = () => {
 			</AppSidebarGroup>
 			<AppSidebarGroup title="Paramètres">
 				<AppSidebarItem icon={UserCircleIcon} label="Profil" />
-				<AppSidebarItem icon={SettingsIcon} label="Configuration" />
+				<AppSidebarItem
+					icon={SettingsIcon}
+					label="Configuration"
+					linkOptions={{ to: "/app/settings" }}
+				/>
 			</AppSidebarGroup>
 		</aside>
 	);

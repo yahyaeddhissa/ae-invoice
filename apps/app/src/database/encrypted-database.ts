@@ -112,6 +112,18 @@ export class EncryptedDatabase {
 		}
 	}
 
+	/** Reads the whole database, so it's slow when there are many files. */
+	async isIntact() {
+		try {
+			const rows = await this.run("PRAGMA quick_check(1)");
+			if (rows.length === 1 && rows[0].quick_check === "ok") return true;
+			console.error("The database is damaged:", rows);
+		} catch (error) {
+			console.error("The database is damaged:", error);
+		}
+		return false;
+	}
+
 	async close() {
 		await this.sqlite3.close(this.db);
 	}

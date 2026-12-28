@@ -1,4 +1,4 @@
-import { isWrongSecretError, type Workspace } from "#/database/client";
+import { isBackupError, isWrongSecretError } from "#/database/client";
 import {
 	Button,
 	Form,
@@ -10,17 +10,16 @@ import {
 	useFormValidate,
 } from "@ae-invoice/ui";
 
-import { unlock } from "../utils/session";
-
 interface UnlockFormProps {
-	workspace: Workspace;
-	onUnlock: () => void;
+	/** Unlocks the workspace, or throws an error. */
+	onSubmit: (password: string) => Promise<void>;
+	submitLabel?: string;
 	onForgotPassword: () => void;
 }
 
 export function UnlockForm({
-	workspace,
-	onUnlock,
+	onSubmit,
+	submitLabel = "Déverrouiller",
 	onForgotPassword,
 }: UnlockFormProps) {
 	const form = useFormStore({ defaultValues: { password: "" } });
@@ -33,7 +32,7 @@ export function UnlockForm({
 
 	useFormSubmit(form, async ({ values }) => {
 		try {
-			await unlock(workspace.id, values.password);
+			await onSubmit(values.password);
 		} catch (error) {
 			if (!isWrongSecretError(error)) {
 				console.error("Error unlocking the workspace:", error);
@@ -42,11 +41,11 @@ export function UnlockForm({
 				"password",
 				isWrongSecretError(error)
 					? "Mot de passe incorrect."
-					: "Votre espace n'a pas pu être ouvert. Veuillez réessayer.",
+					: isBackupError(error)
+						? error.message
+						: "Votre espace n'a pas pu être ouvert. Veuillez réessayer.",
 			);
-			return;
 		}
-		onUnlock();
 	});
 
 	return (
@@ -72,7 +71,7 @@ export function UnlockForm({
 				>
 					Mot de passe oublié ?
 				</Button>
-				<SubmitButton>Déverrouiller</SubmitButton>
+				<SubmitButton>{submitLabel}</SubmitButton>
 			</FormActions>
 		</Form>
 	);
