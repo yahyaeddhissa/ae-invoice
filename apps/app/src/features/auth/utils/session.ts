@@ -84,8 +84,12 @@ async function lockThisTab() {
 	window.addEventListener("pageshow", (event) => {
 		if (event.persisted) window.location.reload();
 	});
-	// Waits for pending writes.
-	await database.lock().catch(console.error);
+	// Waits for pending writes, but a page must always be able to lock.
+	await Promise.race([
+		database.lock(),
+		new Promise((resolve) => setTimeout(resolve, 3000)),
+	]).catch(console.error);
+	database.terminate();
 	// A new page load also clears the key and all the data held in memory.
 	window.location.replace("/");
 }

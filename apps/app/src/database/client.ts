@@ -149,6 +149,21 @@ export const database = {
 		return request<void>({ type: "lock" });
 	},
 
+	/**
+	 * Stops the worker. Its file locks are released at once, so that the next
+	 * page can open the workspace without waiting for this one to go away.
+	 */
+	terminate() {
+		worker?.terminate();
+		worker = undefined;
+		pending.clear();
+	},
+
+	/** Changes the name listed on the login screen. */
+	renameWorkspace(name: string) {
+		return request<void>({ type: "renameWorkspace", name });
+	},
+
 	createBackup() {
 		return request<Backup>({ type: "createBackup" });
 	},

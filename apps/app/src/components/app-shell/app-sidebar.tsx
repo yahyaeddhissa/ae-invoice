@@ -22,7 +22,10 @@ import { AppSidebarItem } from "./app-sidebar-item";
 export const AppSidebar = () => {
 	return (
 		<aside
-			style={{ height: `calc(100vh - 6.25rem)` }}
+			style={{
+				// viewport height minus header height minus footer height
+				height: `calc(100vh - 6.25rem - 2rem)`,
+			}}
 			className={cn(
 				"sticky top-25 px-4 pb-10 flex flex-col gap-2 w-70 overflow-x-clip overflow-y-scroll",
 				"[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
@@ -88,7 +91,11 @@ export const AppSidebar = () => {
 				<AppSidebarItem icon={FileBarChartIcon} label="Rapports" />
 			</AppSidebarGroup>
 			<AppSidebarGroup title="Paramètres">
-				<AppSidebarItem icon={UserCircleIcon} label="Profil" />
+				<AppSidebarItem
+					icon={UserCircleIcon}
+					label="Profil"
+					linkOptions={{ to: "/app/profile" }}
+				/>
 				<AppSidebarItem
 					icon={SettingsIcon}
 					label="Configuration"

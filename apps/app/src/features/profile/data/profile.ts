@@ -1,4 +1,5 @@
 import { database } from "#/database/client";
+import type { Statement } from "#/database/protocol";
 
 export type ActivityCategory = "COMMERCIAL_INDUSTRIAL_ARTISANAL" | "SERVICES";
 
@@ -31,6 +32,8 @@ export interface ProfileDetails {
 
 /** The auto-entrepreneur who owns the unlocked workspace. */
 export interface Profile extends ProfileDetails {
+	/** Stored in `files`, or `null` when there is no logo. */
+	logoId: string | null;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -62,7 +65,7 @@ function getValues(details: ProfileDetails) {
 /** Inside `/app`, prefer `useProfile`. */
 export async function getProfile() {
 	const [profile] = await database.query<Profile>(
-		`SELECT ${columns.join(", ")}, createdAt, updatedAt FROM profile`,
+		`SELECT ${columns.join(", ")}, logoId, createdAt, updatedAt FROM profile`,
 	);
 	if (!profile) throw new Error("The workspace has no profile");
 	return profile;
@@ -82,4 +85,29 @@ export function updateProfile(details: ProfileDetails) {
 		`UPDATE profile SET ${columns.map((column) => `${column} = ?`).join(", ")}, updatedAt = CURRENT_TIMESTAMP`,
 		getValues(details),
 	);
+}
+
+/** Also renames the workspace, which is the name the login screen lists. */
+export async function saveProfile(details: ProfileDetails) {
+	await updateProfile(details);
+	await database.renameWorkspace(`${details.firstName} ${details.lastName}`);
+}
+
+/**
+ * Replaces the logo, and deletes the previous one. Doesn't change `updatedAt`,
+ * so that the form keeps what the user is typing.
+ */
+export async function setProfileLogo(logoId: string | null) {
+	const { logoId: previousLogoId } = await getProfile();
+	// The profile has to stop referencing the old file before it can be deleted.
+	const statements: Statement[] = [
+		{ sql: "UPDATE profile SET logoId = ?", params: [logoId] },
+	];
+	if (previousLogoId && previousLogoId !== logoId) {
+		statements.push({
+			sql: "DELETE FROM files WHERE id = ?",
+			params: [previousLogoId],
+		});
+	}
+	await database.transaction(statements);
 }

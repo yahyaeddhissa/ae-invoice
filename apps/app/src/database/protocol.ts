@@ -38,6 +38,7 @@ export type DatabaseRequest =
 			password: string;
 	  }
 	| { type: "lock" }
+	| { type: "renameWorkspace"; name: string }
 	| { type: "createBackup" }
 	| { type: "getLastBackupDate" }
 	| { type: "inspectBackup"; file: Blob }

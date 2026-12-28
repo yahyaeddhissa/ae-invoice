@@ -103,6 +103,11 @@ async function resetPassword(
 	});
 }
 
+async function renameWorkspace(name: string) {
+	const file = await readOpenWorkspaceFile();
+	await writeWorkspaceFile({ ...file, name });
+}
+
 function readOpenWorkspaceFile() {
 	if (!openWorkspaceId) throw new Error("The database is locked");
 	return readWorkspaceFile(openWorkspaceId);
@@ -234,6 +239,8 @@ async function handle(request: DatabaseRequest) {
 			return inspectBackup(request.file);
 		case "restoreBackup":
 			return restoreBackup(request.file, request.secret);
+		case "renameWorkspace":
+			return renameWorkspace(request.name);
 		case "getLastBackupDate":
 			return (await readOpenWorkspaceFile()).lastBackupAt;
 	}
