@@ -4,6 +4,8 @@ An online in-browser tool (PWA) for Moroccan Auto-Entrepreneurs to generate and 
 
 Data is processed and stored on the user's device using OPFS + SQLite WASM.
 
+Each workspace has its own database, encrypted with a key that only the user's password or recovery code can unlock. There is no server and no other way to recover the data if both are lost. Workspace names are stored unencrypted, so that they can be listed on the login screen.
+
 ## Features
 
 - Create and manage clients

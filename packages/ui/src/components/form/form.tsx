@@ -7,7 +7,7 @@ import {
 	type FormProps as AriakitFormProps,
 	type FormStore,
 } from "@ariakit/react";
-import { forwardRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 export type FormProps = AriakitFormProps;
 
@@ -80,4 +80,24 @@ const ResetButton = forwardRef<HTMLButtonElement, FormButtonProps>(
 );
 ResetButton.displayName = "ResetButton";
 
-export { Form, ResetButton, SubmitButton };
+export type FormActionsProps = ComponentPropsWithoutRef<"div">;
+
+/** Row for the buttons at the end of a form. */
+const FormActions = forwardRef<HTMLDivElement, FormActionsProps>(
+	({ className, onMouseDown, ...props }, ref) => (
+		<div
+			{...props}
+			ref={ref}
+			className={cn("mt-4 flex justify-between gap-3", className)}
+			onMouseDown={(event) => {
+				onMouseDown?.(event);
+				// Pressing a button would blur the current field and show its
+				// error, which moves the button away before the click ends.
+				event.preventDefault();
+			}}
+		/>
+	),
+);
+FormActions.displayName = "FormActions";
+
+export { Form, FormActions, ResetButton, SubmitButton };

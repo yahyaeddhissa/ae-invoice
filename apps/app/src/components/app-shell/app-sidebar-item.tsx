@@ -48,20 +48,19 @@ export const AppSidebarItem = ({
 	return (
 		<div className="w-full">
 			<Component
-				onClick={handleClick}
-				{...linkOptions}
-				disabled={isDisabled}
-				aria-expanded={isExpandable ? isExpanded : undefined}
-				activeOptions={
-					linkOptions
-						? {
+				{...(linkOptions
+					? {
+							...linkOptions,
+							activeOptions: {
 								exact: true,
 								includeHash: true,
 								includeSearch: true,
 								explicitUndefined: true,
-							}
-						: undefined
-				}
+							},
+						}
+					: undefined)}
+				onClick={handleClick}
+				disabled={isDisabled}
 				className={cn(
 					"group w-full text-start cursor-pointer rounded-md flex flex-row items-center gap-2",
 					"px-2 py-1.5 text-neutral-700",

@@ -36,8 +36,10 @@ export {
 
 export {
 	Form,
+	FormActions,
 	ResetButton,
 	SubmitButton,
+	type FormActionsProps,
 	type FormButtonProps,
 	type FormProps,
 } from "./form";

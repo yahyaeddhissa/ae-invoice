@@ -1,4 +1,12 @@
-import type { DatabaseRequest, DatabaseResponse } from "./protocol";
+import type {
+	DatabaseRequest,
+	DatabaseRequestMessage,
+	DatabaseResponse,
+	Statement,
+	Workspace,
+} from "./protocol";
+
+export type { Workspace } from "./protocol";
 
 let worker: Worker | undefined;
 let requestId = 0;
@@ -32,7 +40,12 @@ function getWorker() {
 			if (response.success) {
 				promise.resolve(response.data);
 			} else {
-				promise.reject(new Error(response.error ?? "Database error"));
+				// Errors lose their class on the way here, but keep their name.
+				const error = new Error(
+					response.error?.message ?? "Database error",
+				);
+				error.name = response.error?.name ?? "Error";
+				promise.reject(error);
 			}
 		};
 
@@ -50,11 +63,7 @@ function getWorker() {
 	return worker;
 }
 
-function request<T>(
-	type: DatabaseRequest["type"],
-	sql: string,
-	params: unknown[] = [],
-): Promise<T> {
+function request<T>(request: DatabaseRequest): Promise<T> {
 	const currentWorker = getWorker();
 	const id = ++requestId;
 
@@ -65,20 +74,70 @@ function request<T>(
 		});
 
 		currentWorker.postMessage({
+			...request,
 			id,
-			type,
-			sql,
-			params,
-		} satisfies DatabaseRequest);
+		} satisfies DatabaseRequestMessage);
 	});
+}
+
+/** Whether a password or recovery code was wrong. */
+export function isWrongSecretError(error: unknown) {
+	return error instanceof Error && error.name === "WrongSecretError";
 }
 
 export const database = {
 	query<T>(sql: string, params: unknown[] = []) {
-		return request<T[]>("query", sql, params);
+		return request<T[]>({ type: "query", sql, params });
 	},
 
 	execute(sql: string, params: unknown[] = []) {
-		return request<void>("execute", sql, params);
+		return request<void>({ type: "execute", sql, params });
+	},
+
+	/** Runs all the statements, or none of them if one fails. */
+	transaction(statements: Statement[]) {
+		return request<void>({ type: "transaction", statements });
+	},
+
+	listWorkspaces() {
+		return request<Workspace[]>({ type: "listWorkspaces" });
+	},
+
+	/**
+	 * Creates and opens the database of a new workspace, and returns its recovery
+	 * code. The workspace is only kept after calling `saveWorkspace`.
+	 */
+	createWorkspace(workspace: Workspace, password: string) {
+		return request<string>({
+			type: "createWorkspace",
+			workspace,
+			password,
+		});
+	},
+
+	saveWorkspace() {
+		return request<void>({ type: "saveWorkspace" });
+	},
+
+	discardWorkspace() {
+		return request<void>({ type: "discardWorkspace" });
+	},
+
+	unlock(workspaceId: string, password: string) {
+		return request<void>({ type: "unlock", workspaceId, password });
+	},
+
+	/** Also unlocks the database. The recovery code stays valid. */
+	resetPassword(workspaceId: string, recoveryCode: string, password: string) {
+		return request<void>({
+			type: "resetPassword",
+			workspaceId,
+			recoveryCode,
+			password,
+		});
+	},
+
+	lock() {
+		return request<void>({ type: "lock" });
 	},
 };

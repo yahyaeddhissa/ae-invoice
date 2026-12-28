@@ -1,20 +1,17 @@
-import { defineConfig } from "vite";
 import { devtools } from "@tanstack/devtools-vite";
+import { defineConfig } from "vite";
 
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
-import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import viteReact from "@vitejs/plugin-react";
 
 const config = defineConfig({
-	server: {
-		headers: {
-			"Cross-Origin-Opener-Policy": "same-origin",
-			"Cross-Origin-Embedder-Policy": "require-corp",
-		},
+	worker: {
+		format: "es",
 	},
 	optimizeDeps: {
-		exclude: ["@sqlite.org/sqlite-wasm"],
+		exclude: ["@journeyapps/wa-sqlite"],
 	},
 	resolve: {
 		tsconfigPaths: true,

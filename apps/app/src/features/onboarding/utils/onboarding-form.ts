@@ -1,10 +1,7 @@
-import type { ActivityCategory, User } from "#/features/users";
+import type { ActivityCategory, ProfileDetails } from "#/features/profile";
 import type { FieldOption } from "@ae-invoice/ui";
 
-export type OnboardingValues = Record<
-	Exclude<keyof User, "id" | "createdAt" | "updatedAt">,
-	string
->;
+export type OnboardingValues = Record<keyof ProfileDetails, string>;
 
 export type OnboardingField = keyof OnboardingValues;
 
@@ -176,17 +173,10 @@ export function formatValue(field: OnboardingField, value: string) {
 	return value;
 }
 
-export function createUser(values: OnboardingValues): User {
-	const { activityCategory, ...profile } = normalizeValues(values);
+export function getProfileDetails(values: OnboardingValues): ProfileDetails {
+	const { activityCategory, ...details } = normalizeValues(values);
 	if (!isActivityCategory(activityCategory)) {
 		throw new Error(`Invalid activity category: "${activityCategory}"`);
 	}
-	const now = new Date().toISOString();
-	return {
-		...profile,
-		activityCategory,
-		id: crypto.randomUUID(),
-		createdAt: now,
-		updatedAt: now,
-	};
+	return { ...details, activityCategory };
 }

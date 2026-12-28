@@ -53,7 +53,7 @@ export const onboardingSteps: readonly OnboardingStep[] = [
 		),
 	},
 	{
-		title: "Auto-entreprise",
+		title: "Informations",
 		description:
 			"Ces informations figurent sur vos documents d'inscription au registre national.",
 		fields: [

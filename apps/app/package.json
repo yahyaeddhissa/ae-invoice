@@ -15,7 +15,7 @@
 	"dependencies": {
 		"@ae-invoice/tailwindcss-config": "*",
 		"@ae-invoice/ui": "*",
-		"@sqlite.org/sqlite-wasm": "3.55.0-build1",
+		"@journeyapps/wa-sqlite": "1.7.2",
 		"@tailwindcss/vite": "4.2.4",
 		"@tanstack/db": "1.0.0-rc.1.10",
 		"@tanstack/query-core": "5.108.10",

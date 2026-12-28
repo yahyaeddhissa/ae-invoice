@@ -1,10 +1,10 @@
-import type { Database } from "@sqlite.org/sqlite-wasm";
+import type { EncryptedDatabase } from "./encrypted-database";
 import { migrations } from "./migrations";
 
-export async function migrate(db: Database) {
-	const result = db.selectValue("PRAGMA user_version");
+export async function migrate(db: EncryptedDatabase) {
+	const [row] = await db.run("PRAGMA user_version");
 
-	let currentVersion = Number(result);
+	let currentVersion = Number(row.user_version);
 
 	for (const [index, migration] of migrations.entries()) {
 		const version = index + 1;
@@ -12,18 +12,18 @@ export async function migrate(db: Database) {
 			continue;
 		}
 
-		db.exec("BEGIN IMMEDIATE");
+		await db.run("BEGIN IMMEDIATE");
 
 		try {
-			db.exec(migration);
+			await db.run(migration);
 
-			db.exec(`PRAGMA user_version = ${version}`);
+			await db.run(`PRAGMA user_version = ${version}`);
 
-			db.exec("COMMIT");
+			await db.run("COMMIT");
 
 			currentVersion = version;
 		} catch (error) {
-			db.exec("ROLLBACK");
+			await db.run("ROLLBACK");
 			throw error;
 		}
 	}
