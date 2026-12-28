@@ -1,4 +1,5 @@
 import { useProfile } from "#/features/profile";
+import { ChangePasswordForm } from "#/features/profile/components/change-password-form";
 import { ProfileForm } from "#/features/profile/components/profile-form";
 import { ProfileLogo } from "#/features/profile/components/profile-logo";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
@@ -42,6 +43,17 @@ function RouteComponent() {
 					}}
 				/>
 			</div>
+			<section className="flex flex-col gap-4">
+				<h2 className="text-lg font-semibold text-slate-900">
+					Mot de passe
+				</h2>
+				<p className="text-sm text-slate-500">
+					Vos données et votre code de récupération ne changent pas.
+					Les sauvegardes déjà téléchargées gardent l'ancien mot de
+					passe.
+				</p>
+				<ChangePasswordForm />
+			</section>
 		</div>
 	);
 }

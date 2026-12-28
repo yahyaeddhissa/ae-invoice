@@ -145,6 +145,15 @@ export const database = {
 		});
 	},
 
+	/** Checks the current password. The database stays open with the same key. */
+	updatePassword(currentPassword: string, newPassword: string) {
+		return request<void>({
+			type: "updatePassword",
+			currentPassword,
+			newPassword,
+		});
+	},
+
 	lock() {
 		return request<void>({ type: "lock" });
 	},

@@ -37,6 +37,7 @@ export type DatabaseRequest =
 			recoveryCode: string;
 			password: string;
 	  }
+	| { type: "updatePassword"; currentPassword: string; newPassword: string }
 	| { type: "lock" }
 	| { type: "renameWorkspace"; name: string }
 	| { type: "createBackup" }

@@ -103,6 +103,15 @@ async function resetPassword(
 	});
 }
 
+async function updatePassword(currentPassword: string, newPassword: string) {
+	const file = await readOpenWorkspaceFile();
+	const dataKey = await unlockVault(file.vault, "password", currentPassword);
+	await writeWorkspaceFile({
+		...file,
+		vault: await changePassword(file.vault, dataKey, newPassword),
+	});
+}
+
 async function renameWorkspace(name: string) {
 	const file = await readOpenWorkspaceFile();
 	await writeWorkspaceFile({ ...file, name });
@@ -233,6 +242,8 @@ async function handle(request: DatabaseRequest) {
 				request.recoveryCode,
 				request.password,
 			);
+		case "updatePassword":
+			return updatePassword(request.currentPassword, request.newPassword);
 		case "lock":
 			return closeDatabase();
 		case "inspectBackup":
