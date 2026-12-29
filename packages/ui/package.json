@@ -22,7 +22,7 @@
 	},
 	"devDependencies": {
 		"@ae-invoice/tailwindcss-config": "*",
-		"tailwindcss": "4.2.4",
+		"tailwindcss": "4.3.5",
 		"typescript": "6.0.2"
 	}
 }
