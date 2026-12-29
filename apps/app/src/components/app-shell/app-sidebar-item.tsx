@@ -71,8 +71,10 @@ export const AppSidebarItem = ({
 						"pointer-events-none cursor-not-allowed opacity-50",
 				)}
 			>
-				<Icon className="size-4.5 flex-none" />
-				<div className="text-sm font-medium flex-auto">{label}</div>
+				<Icon className="size-4.5 text-neutral-500 flex-none" />
+				<div className="text-sm font-medium text-neutral-900 flex-auto">
+					{label}
+				</div>
 				{count !== undefined && (
 					<span className="ml-auto text-xs font-semibold text-neutral-500">
 						{count}
