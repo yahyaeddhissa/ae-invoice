@@ -51,7 +51,11 @@ export const AppSidebar = () => {
 							to: "/app/clients/list",
 						}}
 					/>
-					<AppSidebarItem icon={PlusIcon} label="Ajouter un client" />
+					<AppSidebarItem
+						icon={PlusIcon}
+						label="Ajouter un client"
+						linkOptions={{ to: "/app/clients/new" }}
+					/>
 				</AppSidebarItem>
 				<AppSidebarItem icon={FolderKanbanIcon} label="Projets">
 					<AppSidebarItem icon={ListIcon} label="Liste des projets" />

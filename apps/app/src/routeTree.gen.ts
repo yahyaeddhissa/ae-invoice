@@ -19,6 +19,7 @@ import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as AppClientsIndexRouteImport } from './routes/app/clients/index'
 import { Route as AppClientsListRouteImport } from './routes/app/clients/list'
+import { Route as AppClientsNewRouteImport } from './routes/app/clients/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const AppClientsListRoute = AppClientsListRouteImport.update({
   path: '/clients/list',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppClientsNewRoute = AppClientsNewRouteImport.update({
+  id: '/clients/new',
+  path: '/clients/new',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
   '/app/clients/list': typeof AppClientsListRoute
+  '/app/clients/new': typeof AppClientsNewRoute
   '/app/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/onboarding': typeof OnboardingIndexRoute
   '/app/clients/list': typeof AppClientsListRoute
+  '/app/clients/new': typeof AppClientsNewRoute
   '/app/clients': typeof AppClientsIndexRoute
 }
 export interface FileRoutesById {
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
   '/app/clients/list': typeof AppClientsListRoute
+  '/app/clients/new': typeof AppClientsNewRoute
   '/app/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRouteTypes {
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/onboarding/'
     | '/app/clients/list'
+    | '/app/clients/new'
     | '/app/clients/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/onboarding'
     | '/app/clients/list'
+    | '/app/clients/new'
     | '/app/clients'
   id:
     | '__root__'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/app/'
     | '/onboarding/'
     | '/app/clients/list'
+    | '/app/clients/new'
     | '/app/clients/'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClientsListRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/clients/new': {
+      id: '/app/clients/new'
+      path: '/clients/new'
+      fullPath: '/app/clients/new'
+      preLoaderRoute: typeof AppClientsNewRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
@@ -230,6 +249,7 @@ interface AppRouteRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppClientsListRoute: typeof AppClientsListRoute
+  AppClientsNewRoute: typeof AppClientsNewRoute
   AppClientsIndexRoute: typeof AppClientsIndexRoute
 }
 
@@ -238,6 +258,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppClientsListRoute: AppClientsListRoute,
+  AppClientsNewRoute: AppClientsNewRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
 }
 

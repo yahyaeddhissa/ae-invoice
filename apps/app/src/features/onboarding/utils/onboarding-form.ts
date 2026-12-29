@@ -1,4 +1,14 @@
 import type { ActivityCategory, ProfileDetails } from "#/features/profile";
+import {
+	normalizePhone,
+	normalizeWebsite,
+	removeSpaces,
+	validateDigits,
+	validateEmail,
+	validateIce,
+	validatePhone,
+	validateWebsite,
+} from "#/utils/field-rules";
 import type { FieldOption } from "@ae-invoice/ui";
 
 export type OnboardingValues = Record<keyof ProfileDetails, string>;
@@ -68,24 +78,6 @@ export function getToday() {
 	return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function removeSpaces(value: string) {
-	return value.replace(/\s/g, "");
-}
-
-function normalizePhone(value: string) {
-	return value
-		.replace(/[\s().-]/g, "")
-		.replace(/^00/, "+")
-		.replace(/^\+2120?/, "0")
-		.replace(/^0/, "+212");
-}
-
-function normalizeWebsite(value: string) {
-	const website = value.trim();
-	if (!website || /^[a-z][a-z\d+.-]*:\/\//i.test(website)) return website;
-	return `https://${website}`;
-}
-
 const normalizers: Partial<Record<OnboardingField, (value: string) => string>> =
 	{
 		cnie: (value) => removeSpaces(value).toUpperCase(),
@@ -108,18 +100,6 @@ export function normalizeValues(values: OnboardingValues): OnboardingValues {
 	return normalized;
 }
 
-function isWebsite(value: string) {
-	if (!URL.canParse(value)) return false;
-	const { protocol, hostname } = new URL(value);
-	return /^https?:$/.test(protocol) && hostname.includes(".");
-}
-
-function validateDigits(value: string) {
-	return /^\d+$/.test(value)
-		? undefined
-		: "Ce numéro ne doit contenir que des chiffres.";
-}
-
 const validators: Partial<
 	Record<OnboardingField, (value: string) => string | undefined>
 > = {
@@ -135,23 +115,13 @@ const validators: Partial<
 		isActivityCategory(value)
 			? undefined
 			: "Sélectionnez une catégorie d'activité.",
-	ice: (value) =>
-		/^\d{15}$/.test(value)
-			? undefined
-			: "L'ICE doit contenir exactement 15 chiffres.",
+	ice: validateIce,
 	if: validateDigits,
 	tp: validateDigits,
 	cnssNumber: validateDigits,
-	email: (value) =>
-		/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-			? undefined
-			: "Saisissez une adresse email valide.",
-	phone: (value) =>
-		/^\+212[5-8]\d{8}$/.test(value)
-			? undefined
-			: "Saisissez un numéro marocain valide, par exemple 06 12 34 56 78.",
-	website: (value) =>
-		isWebsite(value) ? undefined : "Saisissez une adresse web valide.",
+	email: validateEmail,
+	phone: validatePhone,
+	website: validateWebsite,
 };
 
 export function getFieldError(field: OnboardingField, value: string) {
