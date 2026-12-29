@@ -50,6 +50,14 @@ export type DatabaseRequest =
 
 export type DatabaseRequestMessage = DatabaseRequest & { id: number };
 
+/** Every tab of the app listens here, because each one has its own cache. */
+export const DATA_CHANNEL = "ae-invoice:data";
+
+/** `tables` contains `"*"` when everything may have changed. */
+export interface DataChange {
+	tables: string[];
+}
+
 export type DatabaseResponse = {
 	id: number;
 	success: boolean;

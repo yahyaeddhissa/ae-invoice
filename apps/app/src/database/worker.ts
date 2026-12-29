@@ -1,14 +1,16 @@
 import { BackupError, readBackup, writeBackup } from "./backup";
 import { EncryptedDatabase } from "./encrypted-database";
 import { migrate, NewerVersionError } from "./migration-runner";
-import type {
-	Backup,
-	BackupInfo,
-	BackupSecret,
-	DatabaseRequest,
-	DatabaseRequestMessage,
-	DatabaseResponse,
-	Workspace,
+import {
+	DATA_CHANNEL,
+	type Backup,
+	type BackupInfo,
+	type BackupSecret,
+	type DatabaseRequest,
+	type DatabaseRequestMessage,
+	type DatabaseResponse,
+	type DataChange,
+	type Workspace,
 } from "./protocol";
 import { changePassword, createVault, unlockVault } from "./vault";
 import {
@@ -268,9 +270,14 @@ async function handle(request: DatabaseRequest) {
 // The engine is asynchronous, so requests have to wait for each other.
 let queue = Promise.resolve();
 
+const changes = new BroadcastChannel(DATA_CHANNEL);
+
 self.onmessage = ({ data: request }: MessageEvent<DatabaseRequestMessage>) => {
 	queue = queue.then(async () => {
 		const response: DatabaseResponse = { id: request.id, success: false };
+
+		// Forgets the rows that an earlier request changed before failing.
+		database?.takeChangedTables();
 
 		try {
 			response.data = await handle(request);
@@ -280,6 +287,16 @@ self.onmessage = ({ data: request }: MessageEvent<DatabaseRequestMessage>) => {
 				error instanceof Error
 					? { name: error.name, message: error.message }
 					: { name: "Error", message: String(error) };
+		}
+
+		if (response.success) {
+			const tables =
+				request.type === "restoreBackup"
+					? ["*"]
+					: (database?.takeChangedTables() ?? []);
+			if (tables.length > 0) {
+				changes.postMessage({ tables } satisfies DataChange);
+			}
 		}
 
 		self.postMessage(response);

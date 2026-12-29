@@ -47,6 +47,9 @@ interface OpenOptions {
 }
 
 export class EncryptedDatabase {
+	/** Includes rows that a failed request changed, until the next `takeChangedTables`. */
+	private readonly changedTables = new Set<string>();
+
 	private constructor(
 		private readonly sqlite3: SQLiteAPI,
 		private readonly db: number,
@@ -61,6 +64,9 @@ export class EncryptedDatabase {
 				(create ? SQLite.SQLITE_OPEN_CREATE : 0),
 		);
 		const database = new EncryptedDatabase(sqlite3, db);
+		sqlite3.update_hook(db, (_type, _name, table) => {
+			if (table) database.changedTables.add(table);
+		});
 		try {
 			await database.run("PRAGMA cipher = 'chacha20'");
 			await database.run(`PRAGMA key = 'raw:${toHex(key)}'`);
@@ -110,6 +116,13 @@ export class EncryptedDatabase {
 			await this.run("ROLLBACK").catch(() => {});
 			throw error;
 		}
+	}
+
+	/** Returns the tables written since the last call, and forgets them. */
+	takeChangedTables() {
+		const tables = [...this.changedTables];
+		this.changedTables.clear();
+		return tables;
 	}
 
 	/** Reads the whole database, so it's slow when there are many files. */

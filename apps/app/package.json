@@ -22,6 +22,7 @@
 		"@tanstack/query-db-collection": "1.5.5",
 		"@tanstack/react-db": "1.0.0-rc.1.10",
 		"@tanstack/react-devtools": "0.10.17",
+		"@tanstack/react-query": "5.108.10",
 		"@tanstack/react-router": "1.172.0",
 		"@tanstack/react-router-devtools": "1.167.6",
 		"es-toolkit": "1.54.0",
