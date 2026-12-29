@@ -1,1 +1,1 @@
-export * from "./collections/clients.collection";
+export * from "./clients";

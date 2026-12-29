@@ -1,7 +1,15 @@
-import { useClientsCollection, type Client } from "#/features/clients/data";
-import { useLiveQuery } from "@tanstack/react-db";
+import { DataTable } from "#/components/data-table/data-table";
+import {
+	clientsSource,
+	deleteClient,
+	insertClient,
+	type Client,
+	type ClientInput,
+} from "#/features/clients/data";
 import { createFileRoute } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import { ListIcon } from "lucide-react";
+import { useState } from "react";
 
 export const Route = createFileRoute("/app/clients/list")({
 	component: RouteComponent,
@@ -13,71 +21,103 @@ export const Route = createFileRoute("/app/clients/list")({
 	},
 });
 
+const columnHelper = createColumnHelper<Client>();
+
+const columns = [
+	columnHelper.accessor("displayName", {
+		header: "Nom",
+		meta: { sortKey: "displayName" },
+	}),
+	columnHelper.accessor("code", {
+		header: "Code",
+		meta: { sortKey: "code" },
+	}),
+	columnHelper.accessor("type", {
+		header: "Type",
+		cell: (info) =>
+			info.getValue() === "COMPANY" ? "Société" : "Particulier",
+	}),
+	columnHelper.accessor("ice", {
+		header: "ICE",
+		meta: { sortKey: "ice" },
+	}),
+	columnHelper.accessor("city", {
+		header: "Ville",
+		meta: { sortKey: "city" },
+	}),
+	columnHelper.accessor("isActive", {
+		header: "Actif",
+		cell: (info) => (info.getValue() ? "Oui" : "Non"),
+	}),
+	columnHelper.display({
+		id: "actions",
+		header: "",
+		cell: ({ row }) => (
+			<button
+				type="button"
+				onClick={() => void deleteClient(row.original.id)}
+			>
+				Supprimer
+			</button>
+		),
+	}),
+];
+
+function readClientInput(formData: FormData): ClientInput {
+	return {
+		code: formData.get("code") as string,
+		type: formData.get("type") as "COMPANY" | "INDIVIDUAL",
+		isActive: formData.get("isActive") === "on",
+		displayName: formData.get("displayName") as string,
+		legalName: formData.get("legalName") as string,
+		ice: formData.get("ice") as string,
+		if: formData.get("if") as string,
+		rc: formData.get("rc") as string,
+		rcCity: formData.get("rcCity") as string,
+		tp: formData.get("tp") as string,
+		cnssNumber: formData.get("cnssNumber") as string,
+		addressLine1: formData.get("addressLine1") as string,
+		addressLine2: formData.get("addressLine2") as string,
+		city: formData.get("city") as string,
+		state: formData.get("state") as string,
+		postalCode: formData.get("postalCode") as string,
+		countryCode: formData.get("countryCode") as string,
+		email: formData.get("email") as string,
+		phone: formData.get("phone") as string,
+		mobile: formData.get("mobile") as string,
+		website: formData.get("website") as string,
+	};
+}
+
 function RouteComponent() {
-	const clientsCollection = useClientsCollection();
-
-	const { data: clients } = useLiveQuery({
-		query: (q) => q.from({ client: clientsCollection }),
-	});
-
-	const createClient = (input: Client) => {
-		clientsCollection.insert(input);
-		console.log("Creating client:", input);
-	};
-
-	const deleteClient = (id: string) => {
-		clientsCollection.delete(id);
-		console.log("Deleting client with ID:", id);
-	};
+	const [createError, setCreateError] = useState<string>();
 
 	return (
-		<div>
-			<div>Count: {clients?.length ?? 0}</div>
-			<div>
-				Clients:
-				<ul>
-					{clients?.map((client) => (
-						<li key={client.id}>
-							{client.displayName}{" "}
-							<button onClick={() => deleteClient(client.id)}>
-								x
-							</button>
-						</li>
-					))}
-				</ul>
-			</div>
+		<div className="flex flex-col gap-6">
+			<DataTable
+				source={clientsSource}
+				columns={columns}
+				getRowId={(client) => client.id}
+				searchPlaceholder="Rechercher par nom, code ou ICE"
+				emptyMessage="Aucun client"
+			/>
+			{createError && <p role="alert">{createError}</p>}
 			<form
 				onSubmit={(e) => {
 					e.preventDefault();
-					const formData = new FormData(e.currentTarget);
-					const input: Client = {
-						id: formData.get("id") as string,
-						code: formData.get("code") as string,
-						type: formData.get("type") as "COMPANY" | "INDIVIDUAL",
-						isActive: formData.get("isActive") === "on",
-						displayName: formData.get("displayName") as string,
-						legalName: formData.get("legalName") as string,
-						ice: formData.get("ice") as string,
-						if: formData.get("if") as string,
-						rc: formData.get("rc") as string,
-						rcCity: formData.get("rcCity") as string,
-						tp: formData.get("tp") as string,
-						cnssNumber: formData.get("cnssNumber") as string,
-						addressLine1: formData.get("addressLine1") as string,
-						addressLine2: formData.get("addressLine2") as string,
-						city: formData.get("city") as string,
-						state: formData.get("state") as string,
-						postalCode: formData.get("postalCode") as string,
-						countryCode: formData.get("countryCode") as string,
-						email: formData.get("email") as string,
-						phone: formData.get("phone") as string,
-						mobile: formData.get("mobile") as string,
-						website: formData.get("website") as string,
-					};
-					createClient(input);
+					const form = e.currentTarget;
+					setCreateError(undefined);
+					insertClient(readClientInput(new FormData(form)))
+						.then(() => form.reset())
+						.catch((error: unknown) =>
+							setCreateError(
+								error instanceof Error
+									? error.message
+									: String(error),
+							),
+						);
 				}}
 			>
-				<input type="text" name="id" placeholder="ID" />
 				<input type="text" name="code" placeholder="Code" />
 				<select name="type">
 					<option value="COMPANY">Company</option>
